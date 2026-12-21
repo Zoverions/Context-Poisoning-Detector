@@ -1,6 +1,6 @@
 # Portfolio status and threat boundary
 
-Status date: 2026-08-10
+Status date: 2026-12-21
 
 ## Current status
 
@@ -40,6 +40,8 @@ The original hardening work moved the direct DOCX parser from `mammoth` `1.7.2` 
 This patch update matters because upstream `1.12.2` prevents document-style prototype pollution from setting `externalFileAccess` to `true`, and `1.12.3` prevents excessive backtracking on malicious unterminated strings. Upstream still recommends isolating untrusted document parsing with a timeout; this prototype's 8 MiB input and 400,000-character output limits are not a substitute for parser isolation.
 
 The candidate lock remains lockfile version 3 with the same 200 package entries. Its semantic graph change is limited to the root `mammoth` requirement and the exact `node_modules/mammoth` version, registry URL, integrity hash, licence, and Node engine metadata. No transitive package is added or removed. A focused regression test requires the manifest, lock root, locked package entry, and browser import map to use the same exact `mammoth` version.
+
+Papa Parse `5.7.1` is also security-relevant for the local untrusted-CSV path: upstream prevents formula-escaping bypasses during CSV export and removes quadratic delimiter/newline searches when parsing quoted CSV. This application does not export CSV, so the directly applicable product risk is parser CPU exhaustion. The candidate keeps the same 200-package lock graph, changes only the root `papaparse` requirement and exact locked package metadata, and adds a quoted single-column adversarial regression plus manifest/lock consistency coverage.
 
 Promotion still requires ordinary exact-head CI to pass tests, production build, and both high-severity audit commands. A green run proves only those checked repository behaviors; it does not establish parser safety or production readiness.
 
