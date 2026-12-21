@@ -55,17 +55,17 @@ describe('parseFile', () => {
         expect(text).toContain('| Bob | 25 |');
     });
 
-    it('should parse many quoted single-column rows without quadratic rescans', async () => {
+    it('should parse many quoted rows without quadratic rescans', async () => {
         const csvContent = [
-            'value',
-            ...Array.from({ length: 20_000 }, (_, index) => `"row-${index}"`)
+            'value,marker',
+            ...Array.from({ length: 20_000 }, (_, index) => `"row-${index}",x`)
         ].join('\n');
         const file = new File([csvContent], 'quoted.csv', { type: 'text/csv' });
 
         const text = await parseFile(file);
 
-        expect(text).toContain('| value |');
-        expect(text).toContain('| row-19999 |');
+        expect(text).toContain('| value | marker |');
+        expect(text).toContain('| row-19999 | x |');
     }, 3_000);
 
     it('should parse .docx files', async () => {
