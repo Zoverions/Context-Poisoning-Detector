@@ -55,6 +55,19 @@ describe('parseFile', () => {
         expect(text).toContain('| Bob | 25 |');
     });
 
+    it('should parse many quoted rows without quadratic rescans', async () => {
+        const csvContent = [
+            'value,marker',
+            ...Array.from({ length: 20_000 }, (_, index) => `"row-${index}",x`)
+        ].join('\n');
+        const file = new File([csvContent], 'quoted.csv', { type: 'text/csv' });
+
+        const text = await parseFile(file);
+
+        expect(text).toContain('| value | marker |');
+        expect(text).toContain('| row-19999 | x |');
+    }, 3_000);
+
     it('should parse .docx files', async () => {
         // Since we mocked mammoth, we expect the mocked return value
         const file = new File(['fake docx content'], 'test.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
