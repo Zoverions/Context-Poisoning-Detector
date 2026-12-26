@@ -1,6 +1,6 @@
 # Portfolio status and threat boundary
 
-Status date: 2026-12-21
+Status date: 2026-12-26
 
 ## Current status
 
@@ -44,6 +44,8 @@ The candidate lock remains lockfile version 3 with the same 200 package entries.
 Papa Parse `5.7.1` is also security-relevant for the local untrusted-CSV path: upstream prevents formula-escaping bypasses during CSV export and removes quadratic delimiter/newline searches when parsing quoted CSV. This application does not export CSV, so the directly applicable product risk is parser CPU exhaustion. The candidate changes the root `papaparse` requirement and exact locked package metadata, and adds a delimiter-valid quoted-field adversarial regression plus manifest/lock consistency coverage.
 
 Exact-head verification independently exposed a high-severity advisory in dev-only `parse5` `8.0.1`, used by `jsdom` in tests. The lock refresh stays within `jsdom`'s existing `^8.0.1` range, advances `parse5` to `8.1.1` and its required `entities` dependency from `8.0.0` to `9.0.0`, and keeps the lock graph at 200 package entries. This is a separate test-tooling dependency defect, not evidence of a Papa Parse product regression; the production dependency audit remains clean.
+
+The server-side Gemini SDK (`@google/genai` `2.32.0`) permits `ws` `^8.18.0`. The locked transitive copy advances from `8.23.2` to `8.23.4`, the patched 8.x release for [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w) and [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525). This is a lock-only dependency change within the SDK's existing range. It does not add an inbound WebSocket endpoint or change credential handling or provider access. The vulnerable dependency version was present; exposure of the detector's HTTP route to either WebSocket issue was not demonstrated.
 
 Promotion still requires ordinary exact-head CI to pass tests, production build, and both high-severity audit commands. A green run proves only those checked repository behaviors; it does not establish parser safety or production readiness.
 
